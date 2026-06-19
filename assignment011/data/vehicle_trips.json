@@ -1,1 +1,1 @@
-[{"id": "97f8bb2e-7c20-4201-af7e-0b93a72bc6c2", "route": "CC", "origin": "SJC", "destination": "ARN", "start_time": "15:43:01.198000Z", "end_time": "20:43:01.198000Z"}]
+[{"id": "97f8bb2e-7c20-4201-af7e-0b93a72bc6c2", "route": "CC", "origin": "SJC", "destination": "ARN", "start_time": "15:43:01.198000Z", "end_time": "20:43:01.198000Z"}, {"id": "a2313d42-693f-41ed-9159-b87ab182e4b4", "route": "ACE", "origin": "SJC", "destination": "STK", "start_time": "16:04:34.829000Z", "end_time": "17:04:34.829000Z"}]
