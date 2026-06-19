@@ -4,7 +4,6 @@ from uuid import UUID
 
 from pydantic import Field, BaseModel
 
-
 class TripCreate(BaseModel):
     route: str = Field(min_length=2, max_length=50)
     origin: str = Field(min_length=2, max_length=24)

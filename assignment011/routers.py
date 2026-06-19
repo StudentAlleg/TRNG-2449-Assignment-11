@@ -1,10 +1,12 @@
+from fastapi import APIRouter
+
 from tripservice import TripService
 from models import Trip
-from main import app
 
+router = APIRouter()
 trip_service: TripService = TripService()
 
-@app.get(
+@router.get(
     "/trips",
     response_model=list[Trip],
     status_code=200,
