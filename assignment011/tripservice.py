@@ -29,7 +29,7 @@ class TripService():
 
     def get_trip(self, trip_id: UUID) -> Trip:
         """
-        Gets the requested trip or raises TripNotFoudnError
+        Gets the requested trip or raises TripNotFoundError
         :param trip_id: the id
         :raises TripNotFoundError: Trip not found
         :return:

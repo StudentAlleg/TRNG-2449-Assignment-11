@@ -6,6 +6,7 @@ class TripError(Exception, ABC):
         self.trip_id = trip_id
         self.message = None
 
+
 class TripNotFoundError(TripError):
     def __init__(self, trip_id: UUID):
         super().__init__(trip_id)

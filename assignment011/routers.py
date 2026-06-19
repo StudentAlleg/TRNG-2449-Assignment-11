@@ -1,4 +1,7 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends
+from starlette import status
 
 from auth import verify_api_key_header
 from tripservice import TripService
@@ -7,31 +10,68 @@ from models import Trip, TripCreate
 router = APIRouter()
 trip_service: TripService = TripService()
 
+#TODO find a better place for this
+TRIP_NOT_FOUND_RESPONSE = {
+      "description": "Trip not found",
+      "content": {
+          "application/json": {
+              "schema": {
+                  "type": "object",
+                  "properties": {
+                      "error": {
+                          "type": "object",
+                          "properties": {
+                              "code": {"type": "integer", "example": 404},
+                              "type": {"type": "string", "example": "TripNotFound"},
+                              "message": {"type": "string", "example": "No trip found with id: `<uuid>`"}
+                          }
+                      }
+                  }
+              }
+          }
+      }
+  }
+
+UNAUTHORIZED_RESPONSE = {
+    "description": "Invalid API key"
+}
+
 @router.get(
     "/trips",
     response_model=list[Trip],
     status_code=200,
     summary="Retrieves all trips",
-    description="Retrieves all stored trips. Does not require authentication.",
+    description="Retrieves all stored trips. Does not require authentication. Returns a list of all trips.",
     tags = ["Trips"],
 )
 async def get_trips() -> list[Trip]:
-    """
-
-    :return:
-    """
     return trip_service.get_trips()
+
+@router.get(
+    "/trips/{trip_id}",
+    response_model=Trip,
+    status_code=200,
+    summary="Retrieves specified trip",
+    description="Retrieves the specified trip. Does not require authentication. Returns the specified trip.",
+    tags = ["Trips"],
+    responses={
+        status.HTTP_404_NOT_FOUND: TRIP_NOT_FOUND_RESPONSE,
+    },
+)
+async def get_trip(trip_id: UUID) -> Trip:
+    return trip_service.get_trip(trip_id)
+
 
 @router.post(
     "/trips",
-    response_model = Trip,
-    status_code = 201,
+    response_model=Trip,
+    status_code=201,
     summary="Creates a trip",
     description="Creates a new trip. Requires authentication. Returns the created trip.",
     responses={
-        401: {"description": "Unauthorized - Invalid API Key"}
+        status.HTTP_401_UNAUTHORIZED: UNAUTHORIZED_RESPONSE,
     },
-    tags = ["Trips"],
+    tags=["Trips"],
 )
 async def create_trip(trip: TripCreate, api_key: str = Depends(verify_api_key_header)) -> Trip:
     return trip_service.create_trip(trip)
