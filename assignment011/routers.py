@@ -28,3 +28,5 @@ async def get_trips() -> list[Trip]:
 )
 async def create_trip(trip: TripCreate) -> Trip:
     return trip_service.create_trip(trip)
+
+

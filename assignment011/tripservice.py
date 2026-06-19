@@ -14,7 +14,7 @@ class TripService():
         
     def create_trip(self, new_trip: TripCreate) -> Trip:
         new_id: UUID = uuid.uuid4()
-        new_values: dict[str, Any] = dict(new_trip)
+        new_values: dict[str, Any] = new_trip.model_dump(exclude_none=True)
         new_values["id"] = new_id
         trip: Trip = Trip.model_validate(new_values)
         return self.save_trip(trip)

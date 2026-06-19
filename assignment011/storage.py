@@ -2,6 +2,8 @@ import json
 import os.path
 from typing import Any
 
+from pydantic import BaseModel
+
 from models import Trip
 
 
@@ -37,8 +39,11 @@ def read_data(filepath: str) -> list[Trip]:
 def write_data(filepath, data: list[Trip]):
     path: str = os.path.join(os.path.dirname(__file__), "data", filepath)
 
+    json_data: list[dict[str, Any]] = [trip.model_dump(mode="json", ) for trip in data]
+
+
     with open(path, "w") as f:
-        json.dump(data, f)
+        json.dump(json_data, f)
 
 
 #   - open the file at the given path in write mode
