@@ -1,3 +1,4 @@
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
@@ -5,7 +6,7 @@ from starlette import status
 
 from auth import verify_api_key_header
 from tripservice import TripService
-from models import Trip, TripCreate
+from models import Trip, TripCreate, TripUpdate
 
 router = APIRouter()
 trip_service: TripService = TripService()
@@ -73,7 +74,35 @@ async def get_trip(trip_id: UUID) -> Trip:
     },
     tags=["Trips"],
 )
-async def create_trip(trip: TripCreate, api_key: str = Depends(verify_api_key_header)) -> Trip:
+async def create_trip(trip: TripCreate, api_key: Annotated[str, Depends(verify_api_key_header)]) -> Trip:
     return trip_service.create_trip(trip)
 
+@router.patch(
+    "/trips",
+    response_model=Trip,
+    status_code=200,
+    summary="Updates a trip",
+    description="Updates an existing trip. Requires authentication. Returns the updated trip.",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: UNAUTHORIZED_RESPONSE,
+        status.HTTP_404_NOT_FOUND: TRIP_NOT_FOUND_RESPONSE,
+    },
+    tags=["Trips"],
+)
+async def update_trip(trip: TripUpdate, api_key: Annotated[str, Depends(verify_api_key_header)]) -> Trip:
+    return trip_service.update_trip(trip)
 
+@router.delete(
+    "/trips/{trip_id}",
+    response_model=Trip,
+    status_code=200,
+    summary="Deletes a trip",
+    description="Deletes an existing trip. Requires authentication. Returns the deleted trip.",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: UNAUTHORIZED_RESPONSE,
+        status.HTTP_404_NOT_FOUND: TRIP_NOT_FOUND_RESPONSE,
+    },
+    tags=["Trips"],
+)
+async def delete_trip(trip_id: UUID, api_key: Annotated[str, Depends(verify_api_key_header)]) -> Trip:
+    return trip_service.delete_trip(trip_id)

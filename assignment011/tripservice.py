@@ -54,14 +54,14 @@ class TripService():
         self.save_trips(trips)
         return trip
     
-    def delete_trip(self, to_delete: TripDelete) -> Trip:
+    def delete_trip(self, trip_id: UUID) -> Trip:
         """
 
-        :param to_delete:
+        :param trip_id:
         :raises TripNotFoundError: Trip not found
         :return:
         """
-        trip: Trip = self.get_trip(to_delete.id)
+        trip: Trip = self.get_trip(trip_id)
         trips: list[Trip] = self.get_trips()
         trips.remove(trip)
         self.save_trips(trips)
@@ -77,9 +77,10 @@ class TripService():
         """
         to_update: Trip = self.get_trip(trip_update.id)
 
-        #TODO check, this should only update the non-None fields if I am reading the doc correctly
-        to_update = to_update.model_validate(dict(trip_update))
+        new_values: dict[str, Any] = trip_update.model_dump(mode="python", exclude_none=True)
+        #merge the values
+        to_update = to_update.model_validate(to_update.model_dump(mode="python") | new_values)
         
-        self.delete_trip(TripDelete(id=to_update.id))
+        self.delete_trip(to_update.id)
         return self.save_trip(to_update)
 
