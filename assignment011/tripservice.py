@@ -6,6 +6,7 @@ from exceptions import TripNotFoundError
 from models import Trip, TripUpdate, TripDelete, TripCreate
 from storage import read_data, write_data
 
+#TODO updated_fields = employee.model_dump(exclude_none=True)
 
 class TripService():
     def __init__(self):

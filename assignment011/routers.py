@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from tripservice import TripService
-from models import Trip
+from models import Trip, TripCreate
 
 router = APIRouter()
 trip_service: TripService = TripService()
@@ -19,3 +19,12 @@ async def get_trips() -> list[Trip]:
     :return:
     """
     return trip_service.get_trips()
+
+@router.post(
+    "/trips",
+    response_model = Trip,
+    status_code = 201,
+    tags = ["Trips"]
+)
+async def create_trip(trip: TripCreate) -> Trip:
+    return trip_service.create_trip(trip)
