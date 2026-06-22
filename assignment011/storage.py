@@ -48,3 +48,4 @@ def write_data(filepath, data: list[Trip]):
 
 #   - open the file at the given path in write mode
 #   - serialise 'data' as JSON and write it to the file
+

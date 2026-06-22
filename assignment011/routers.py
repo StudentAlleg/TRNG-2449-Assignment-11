@@ -1,8 +1,11 @@
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
+import os
 
+import pandas
 from fastapi import APIRouter, Depends
 from starlette import status
+from starlette.responses import FileResponse
 
 from auth import verify_api_key_header
 from tripservice import TripService
@@ -106,3 +109,21 @@ async def update_trip(trip: TripUpdate, api_key: Annotated[str, Depends(verify_a
 )
 async def delete_trip(trip_id: UUID, api_key: Annotated[str, Depends(verify_api_key_header)]) -> Trip:
     return trip_service.delete_trip(trip_id)
+
+@router.get(
+    "/export/csv",
+    response_class=FileResponse,
+    status_code=200,
+    summary="Returns trips as CSV",
+    description="Returns trips as a CSV file. Does not require authentication. Returns a CSV file.",
+    tags=["Trips", "CSV"],
+)
+async def get_export_csv():
+    data_path = os.path.join(os.path.dirname(__file__), "data")
+    json_path = os.path.join(data_path, "vehicle_trips.json")
+    temp_path: str = os.path.join(data_path, "temp", "trip_data.csv")
+    with open(temp_path, "w") as temp_out, open(json_path, "r") as json_in:
+        df: pandas.DataFrame = pandas.read_json(json_in)
+        df.dropna()
+        df.to_csv(temp_out, index=False)
+        return FileResponse(temp_path, media_type="text/csv")
